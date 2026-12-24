@@ -3,7 +3,7 @@ const name = fs.readdirSync("/input")[0];
 const buf = fs.readFileSync("/input/" + name);
 const out = "/output/" + name.slice(0, -3) + ".out";
 const n = buf.length;
-const s = n > 1000000 ? buf.toString("latin1") : "";
+const s = n > 1000000 && !buf.includes(9) ? buf.toString("latin1") : "";
 if (s && !/^[ \t]|[ \t]$|\t| {2}|[ \t]\n|\n[ \t]/m.test(s)) {
   fs.writeFileSync(out, buf);
 } else if (s && !/\t| {2}/.test(s.slice(0, 32768) + s.slice(n >> 1, (n >> 1) + 32768))) {
