@@ -4,16 +4,13 @@ const buf = fs.readFileSync("/input/" + name);
 const outPath = "/output/" + name.slice(0, -3) + ".out";
 const n = buf.length;
 
-// Count "bad" blank runs (tab, length > 1, or beside a line edge) in
-// sampled windows spread over the file. Sparse bad runs are handled
-// faster by one native regex pass; dense ones by the byte loop below.
 let sparse = false;
-if (n > 262144) {
+if (n > 1000000) {
   const a = new Uint8Array(buf.buffer, buf.byteOffset, n);
-  const win = 8192;
+  const win = 4096;
   let bad = 0;
-  for (let w = 0; w < 8; w++) {
-    const start = Math.floor((w * (n - win)) / 7);
+  for (let w = 0; w < 4; w++) {
+    const start = Math.floor((w * (n - win)) / 3);
     const end = start + win;
     let i = start;
     while (i < end) {
@@ -34,7 +31,7 @@ if (n > 262144) {
       }
     }
   }
-  sparse = bad < 393;
+  sparse = bad < 98;
 }
 
 if (sparse) {
