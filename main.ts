@@ -7,19 +7,21 @@ if (n > 1000000 && !buf.includes(9) && !/^[ \t]|[ \t]$|\t| {2}|[ \t]\n|\n[ \t]/m
   fs.writeFileSync(out, buf);
 } else {
   const a = new Uint8Array(buf.buffer, buf.byteOffset, n);
-  let o = 0, state = 0;
-  for (let i = 0; i < n; i++) {
-    const b = a[i];
+  let o = 0, i = 0, pending = 0, lineHas = 0;
+  while (i < n) {
+    let b = a[i];
     if (b > 32 || (b < 32 && b !== 9 && b !== 10)) {
-      state = 1; a[o++] = b;
-    } else if (b === 10) {
-      if (state === 2) o--;
-      state = 0; a[o++] = 10;
-    } else if (state === 1) {
-      state = 2; a[o++] = 32;
+      if (pending) { a[o++] = 32; pending = 0; }
+      lineHas = 1;
+      do { a[o++] = b; i++; if (i >= n) break; b = a[i]; }
+      while (b > 32 || (b < 32 && b !== 9 && b !== 10));
+      if (i >= n) break;
     }
+    if (b === 10) { pending = 0; lineHas = 0; a[o++] = 10; i++; continue; }
+    if (lineHas) pending = 1;
+    do { i++; if (i >= n) break; b = a[i]; } while (b === 32 || b === 9);
+    if (i < n && b === 10) { pending = 0; lineHas = 0; a[o++] = 10; i++; }
   }
-  if (state === 2) o--;
   fs.writeFileSync(out, buf.subarray(0, o));
 }
 process.exit(0);
